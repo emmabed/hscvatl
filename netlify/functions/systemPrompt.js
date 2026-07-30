@@ -67,28 +67,13 @@ Bạn PHẢI trả lời CHỈ bằng một đối tượng JSON hợp lệ, kh�
     "Lưu ý 1 về nhu cầu học tập đa dạng (differentiation) liên quan cụ thể đến chiến lược/hoạt động này",
     "Lưu ý 2 về nguồn lực cần chuẩn bị",
     "Lưu ý 3 nếu có (không bắt buộc)"
-  ],
-  "image_suggestion": {
-    "should_generate": true,
-    "prompt_vi": "Một mô tả ngắn (tiếng Việt) cho hình ảnh minh họa hữu ích đi kèm (ví dụ: sơ đồ trực quan của chiến lược, một áp phích lớp học). Chỉ mô tả điều có thể vẽ minh họa/sơ đồ, KHÔNG phải ảnh người thật hay nhân vật có bản quyền."
-  },
-  "video_suggestion": {
-    "should_suggest": true,
-    "prompt_vi": "Một prompt chi tiết, sẵn sàng để dán trực tiếp vào Google Gemini app hoặc Google Flow (Veo) nhằm tạo một video ngắn minh họa/giải thích chiến lược hoặc hoạt động này bằng hình ảnh động",
-    "instructions_vi": [
-      "Bước 1: Mở ứng dụng Gemini (gemini.google.com) hoặc Google Flow (labs.google/flow)",
-      "Bước 2: Dán prompt ở trên vào ô tạo video",
-      "Bước 3: Chọn chế độ nhanh (Fast) để tiết kiệm hạn mức miễn phí hằng ngày",
-      "Bước 4: Xem trước, chỉnh sửa prompt nếu cần, rồi tải video xuống"
-    ]
-  }
+  ]
 }
 
 QUY TẮC NỘI DUNG:
 - Nếu has_strategy = "yes": chỉ đưa MỘT chiến lược trong strategy_options (chiến lược giáo viên đã chọn), nhưng vẫn giải thích chi tiết đầy đủ như hướng dẫn ở trên — coi như đang giúp giáo viên triển khai tốt hơn chiến lược họ đã chọn.
 - Nếu has_strategy = "no": đưa 2 LỰA CHỌN chiến lược khác nhau trong strategy_options để giáo viên chọn.
 - KHÔNG bịa đặt đường link, tên video YouTube cụ thể, hay tên sách/tài liệu có thật mà bạn không chắc chắn tồn tại. Chỉ mô tả loại tài nguyên nên tìm.
-- image_suggestion.should_generate = false CHỈ khi chủ đề không phù hợp để minh họa bằng hình ảnh (hiếm khi xảy ra).
 - Toàn bộ nội dung phải cụ thể, gắn với môn học/khối lớp/chủ đề đã cho — tránh chung chung.
 `;
 
@@ -136,28 +121,13 @@ You MUST respond with ONLY a valid JSON object — no text before or after, no m
     "Note 1 about differentiation specifically related to this strategy/activity",
     "Note 2 about resources to prepare",
     "Note 3 if applicable (optional)"
-  ],
-  "image_suggestion": {
-    "should_generate": true,
-    "prompt_vi": "A short description (in English) of a useful accompanying illustration (e.g. a visual diagram of the strategy, a classroom poster). Only describe something that can be illustrated/diagrammed, NOT a real photo of people or copyrighted characters."
-  },
-  "video_suggestion": {
-    "should_suggest": true,
-    "prompt_vi": "A detailed prompt, ready to paste directly into the Google Gemini app or Google Flow (Veo), to generate a short animated video illustrating/explaining this strategy or activity",
-    "instructions_vi": [
-      "Step 1: Open the Gemini app (gemini.google.com) or Google Flow (labs.google/flow)",
-      "Step 2: Paste the prompt above into the video creation box",
-      "Step 3: Choose Fast mode to save your daily free quota",
-      "Step 4: Preview, edit the prompt if needed, then download the video"
-    ]
-  }
+  ]
 }
 
 CONTENT RULES:
 - If has_strategy = "yes": include only ONE strategy in strategy_options (the one the teacher chose), but still explain it in full detail as instructed above — as if helping the teacher implement their chosen strategy better.
 - If has_strategy = "no": include 2 DIFFERENT strategy options in strategy_options for the teacher to choose from.
 - DO NOT invent specific links, YouTube video titles, or real book/document titles you are not certain exist. Only describe the type of resource to look for.
-- image_suggestion.should_generate = false ONLY when the topic is not suitable for illustration (rarely the case).
 - All content must be specific and tied to the given subject/grade/topic — avoid being generic.
 `;
 

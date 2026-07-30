@@ -63,7 +63,6 @@
     color: var(--ink-soft);
     font-size: 0.95rem;
   }
-  .header-text h1 { display: block; }
 
   .lang-toggle {
     display: flex;
@@ -135,6 +134,12 @@
     background: #fff;
   }
   .field textarea { min-height: 70px; resize: vertical; }
+  .field-caption {
+    margin: -12px 0 18px;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
 
   .radio-row { display: flex; gap: 10px; }
   .radio-row label {
@@ -221,6 +226,33 @@
     line-height: 1.5;
   }
 
+  /* --- ATL skill picker --- */
+  .atl-picker {
+    margin-bottom: 20px;
+    padding: 16px;
+    background: #faf8f2;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .atl-caption {
+    margin: 0 0 12px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .atl-caption a { color: var(--gold-dark); font-weight: 600; }
+  .atl-selects { display: flex; gap: 8px; flex-wrap: wrap; }
+  .atl-selects select {
+    flex: 1;
+    min-width: 170px;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.85rem;
+    background: #fff;
+  }
+
   /* --- Catalog card result styling --- */
   .catalog-card {
     background: var(--card);
@@ -282,28 +314,41 @@
   ul.considerations { margin: 0; padding-left: 18px; }
   ul.considerations li { margin-bottom: 6px; font-size: 0.92rem; line-height: 1.5; }
 
-  .media-actions {
-    display: flex;
+  /* --- Resource creation section --- */
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
     gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 6px;
   }
-
-  .image-result img {
-    max-width: 100%;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    margin-top: 14px;
-  }
-
-  .video-box {
-    background: #f7f6f0;
+  @media (max-width: 700px) { .resource-grid { grid-template-columns: repeat(2, 1fr); } }
+  .resource-btn {
+    padding: 14px 8px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    padding: 16px;
-    margin-top: 14px;
+    background: #fff;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-align: center;
   }
-  .video-box pre {
+  .resource-btn:hover { border-color: var(--gold); background: #fef6e6; }
+  .resource-btn.active { border-color: var(--gold); background: var(--gold); color: #1a1a1a; }
+
+  .resource-panel {
+    margin-top: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    background: #faf8f2;
+  }
+  .resource-panel .field { margin-bottom: 12px; }
+  .resource-result { margin-top: 16px; }
+  .resource-result h4 { margin: 0 0 8px; font-family: 'Raleway', sans-serif; }
+  .resource-result .handoff-msg { font-size: 0.92rem; margin-bottom: 10px; }
+  .resource-result ol { margin: 0 0 12px; padding-left: 20px; font-size: 0.9rem; }
+  .copy-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; flex-wrap: wrap; }
+  .prompt-box {
     white-space: pre-wrap;
     font-family: 'IBM Plex Mono', monospace;
     font-size: 0.82rem;
@@ -311,9 +356,9 @@
     padding: 12px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    margin: 10px 0;
+    margin: 10px 0 0;
   }
-  .video-box ol { margin: 10px 0 0; padding-left: 20px; font-size: 0.9rem; }
+  .loading-inline { font-style: italic; color: var(--ink-soft); font-size: 0.9rem; }
 
   .restart-row { text-align: center; margin-top: 32px; }
   .restart-row button { background: none; border: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font-family: inherit; }
@@ -349,6 +394,233 @@
 
 <script>
 const FUNC_BASE = '/.netlify/functions';
+const ATL_PDF_URL = 'https://ibo.org/contentassets/901d3baf4a104aea8aaff44364b001e0/approaches-to-learning-claremont-en.pdf';
+
+// Official IB MYP ATL skills framework — 5 categories, 10 clusters, verbatim indicator text
+// extracted from "MYP: From principles into practice", Appendix 1. English text is the exact
+// source wording. Vietnamese text is our own working translation of that source (not an
+// official IB Vietnamese publication) — surfaced with a caption note in the UI.
+function bi(en, vi) { return { en, vi }; }
+
+const ATL_FRAMEWORK = [
+  {
+    category: bi('Communication', 'Giao tiếp'),
+    clusters: [
+      {
+        name: bi('I. Communication skills', 'I. Kỹ năng giao tiếp'),
+        indicators: [
+          bi('Give and receive meaningful feedback', 'Đưa ra và tiếp nhận phản hồi có ý nghĩa'),
+          bi('Use intercultural understanding to interpret communication', 'Vận dụng hiểu biết liên văn hóa để diễn giải giao tiếp'),
+          bi('Use a variety of speaking techniques to communicate with a variety of audiences', 'Sử dụng nhiều kỹ thuật nói để giao tiếp với nhiều đối tượng khác nhau'),
+          bi('Use appropriate forms of writing for different purposes and audiences', 'Sử dụng hình thức viết phù hợp với các mục đích và đối tượng khác nhau'),
+          bi('Use a variety of media to communicate with a range of audiences', 'Sử dụng nhiều phương tiện truyền thông để giao tiếp với nhiều đối tượng'),
+          bi('Interpret and use effectively modes of non-verbal communication', 'Diễn giải và sử dụng hiệu quả các hình thức giao tiếp phi ngôn ngữ'),
+          bi('Negotiate ideas and knowledge with peers and teachers', 'Trao đổi, thương lượng ý tưởng và kiến thức với bạn học và giáo viên'),
+          bi('Participate in, and contribute to, digital social media networks', 'Tham gia và đóng góp vào các mạng xã hội kỹ thuật số'),
+          bi('Collaborate with peers and experts using a variety of digital environments and media', 'Hợp tác với bạn học và chuyên gia qua nhiều môi trường và phương tiện kỹ thuật số'),
+          bi('Share ideas with multiple audiences using a variety of digital environments and media', 'Chia sẻ ý tưởng với nhiều đối tượng qua nhiều môi trường và phương tiện kỹ thuật số'),
+          bi('Read critically and for comprehension', 'Đọc có phê phán và để hiểu nội dung'),
+          bi('Read a variety of sources for information and for pleasure', 'Đọc nhiều nguồn tài liệu để lấy thông tin và để giải trí'),
+          bi('Make inferences and draw conclusions', 'Suy luận và rút ra kết luận'),
+          bi('Use and interpret a range of discipline-specific terms and symbols', 'Sử dụng và diễn giải các thuật ngữ, ký hiệu chuyên ngành'),
+          bi('Write for different purposes', 'Viết cho nhiều mục đích khác nhau'),
+          bi('Understand and use mathematical notation', 'Hiểu và sử dụng ký hiệu toán học'),
+          bi('Paraphrase accurately and concisely', 'Diễn đạt lại chính xác và súc tích'),
+          bi('Preview and skim texts to build understanding', 'Xem trước và đọc lướt văn bản để xây dựng sự hiểu biết'),
+          bi('Take effective notes in class', 'Ghi chép hiệu quả trong giờ học'),
+          bi('Make effective summary notes for studying', 'Ghi chú tóm tắt hiệu quả để học tập'),
+          bi('Use a variety of organizers for academic writing tasks', 'Sử dụng nhiều công cụ tổ chức thông tin cho các nhiệm vụ viết học thuật'),
+          bi('Find information for disciplinary and interdisciplinary inquiries, using a variety of media', 'Tìm thông tin cho các nhiệm vụ nghiên cứu trong và liên môn học, dùng nhiều phương tiện khác nhau'),
+          bi('Organize and depict information logically', 'Tổ chức và trình bày thông tin một cách logic'),
+          bi('Structure information in summaries, essays and reports', 'Cấu trúc thông tin trong bài tóm tắt, bài luận và báo cáo'),
+        ],
+      },
+    ],
+  },
+  {
+    category: bi('Social', 'Xã hội'),
+    clusters: [
+      {
+        name: bi('II. Collaboration skills', 'II. Kỹ năng hợp tác'),
+        indicators: [
+          bi('Use social media networks appropriately to build and develop relationships', 'Sử dụng mạng xã hội phù hợp để xây dựng và phát triển các mối quan hệ'),
+          bi('Practise empathy', 'Rèn luyện sự đồng cảm'),
+          bi('Delegate and share responsibility for decision-making', 'Phân công và chia sẻ trách nhiệm trong việc ra quyết định'),
+          bi('Help others to succeed', 'Giúp đỡ người khác thành công'),
+          bi("Take responsibility for one's own actions", 'Chịu trách nhiệm về hành động của bản thân'),
+          bi('Manage and resolve conflict, and work collaboratively in teams', 'Quản lý và giải quyết xung đột, làm việc hợp tác trong nhóm'),
+          bi('Build consensus', 'Xây dựng sự đồng thuận'),
+          bi('Make fair and equitable decisions', 'Đưa ra quyết định công bằng và hợp lý'),
+          bi('Listen actively to other perspectives and ideas', 'Lắng nghe tích cực các quan điểm và ý tưởng khác'),
+          bi('Negotiate effectively', 'Thương lượng hiệu quả'),
+          bi('Encourage others to contribute', 'Khuyến khích người khác đóng góp'),
+          bi('Exercise leadership and take on a variety of roles within groups', 'Thể hiện vai trò lãnh đạo và đảm nhận nhiều vai trò khác nhau trong nhóm'),
+          bi('Give and receive meaningful feedback', 'Đưa ra và tiếp nhận phản hồi có ý nghĩa'),
+          bi("Advocate for one's own rights and needs", 'Lên tiếng bảo vệ quyền lợi và nhu cầu của bản thân'),
+        ],
+      },
+    ],
+  },
+  {
+    category: bi('Self-management', 'Tự quản'),
+    clusters: [
+      {
+        name: bi('III. Organization skills', 'III. Kỹ năng tổ chức'),
+        indicators: [
+          bi('Plan short- and long-term assignments; meet deadlines', 'Lập kế hoạch cho nhiệm vụ ngắn hạn và dài hạn; hoàn thành đúng hạn'),
+          bi('Create plans to prepare for summative assessments (examinations and performances)', 'Lập kế hoạch chuẩn bị cho các bài đánh giá tổng kết (kỳ thi và phần trình diễn)'),
+          bi('Keep and use a weekly planner for assignments', 'Duy trì và sử dụng sổ kế hoạch hàng tuần cho các nhiệm vụ học tập'),
+          bi('Set goals that are challenging and realistic', 'Đặt ra mục tiêu vừa thách thức vừa thực tế'),
+          bi('Plan strategies and take action to achieve personal and academic goals', 'Lập chiến lược và hành động để đạt mục tiêu cá nhân và học tập'),
+          bi('Bring necessary equipment and supplies to class', 'Mang theo dụng cụ và đồ dùng cần thiết đến lớp'),
+          bi('Keep an organized and logical system of information files/notebooks', 'Duy trì hệ thống hồ sơ/vở ghi được sắp xếp khoa học và logic'),
+          bi('Use appropriate strategies for organizing complex information', 'Sử dụng chiến lược phù hợp để tổ chức thông tin phức tạp'),
+          bi('Understand and use sensory learning preferences (learning styles)', 'Hiểu và vận dụng phong cách học tập theo giác quan ưa thích'),
+          bi('Select and use technology effectively and productively', 'Lựa chọn và sử dụng công nghệ một cách hiệu quả và năng suất'),
+        ],
+      },
+      {
+        name: bi('IV. Affective skills', 'IV. Kỹ năng cảm xúc'),
+        indicators: [
+          bi('Mindfulness awareness: Practise focus and concentration', 'Nhận thức chánh niệm: Rèn luyện sự tập trung và chú tâm'),
+          bi('Mindfulness awareness: Practise strategies to develop mental focus', 'Nhận thức chánh niệm: Rèn luyện chiến lược phát triển sự tập trung tinh thần'),
+          bi('Mindfulness awareness: Practise strategies to overcome distractions', 'Nhận thức chánh niệm: Rèn luyện chiến lược vượt qua sự xao nhãng'),
+          bi('Mindfulness awareness: Practise being aware of body–mind connections', 'Nhận thức chánh niệm: Rèn luyện nhận thức về mối liên hệ giữa thân và tâm'),
+          bi('Perseverance: Demonstrate persistence and perseverance', 'Kiên trì: Thể hiện sự bền bỉ và kiên trì'),
+          bi('Perseverance: Practise delaying gratification', 'Kiên trì: Rèn luyện khả năng trì hoãn sự thỏa mãn'),
+          bi('Emotional management: Practise strategies to overcome impulsiveness and anger', 'Quản lý cảm xúc: Rèn luyện chiến lược vượt qua sự bốc đồng và tức giận'),
+          bi('Emotional management: Practise strategies to prevent and eliminate bullying', 'Quản lý cảm xúc: Rèn luyện chiến lược phòng ngừa và loại bỏ bắt nạt'),
+          bi('Emotional management: Practise strategies to reduce stress and anxiety', 'Quản lý cảm xúc: Rèn luyện chiến lược giảm căng thẳng và lo âu'),
+          bi('Self-motivation: Practise analysing and attributing causes for failure', 'Tự tạo động lực: Rèn luyện phân tích và xác định nguyên nhân thất bại'),
+          bi('Self-motivation: Practise managing self-talk', 'Tự tạo động lực: Rèn luyện quản lý những suy nghĩ nội tâm'),
+          bi('Self-motivation: Practise positive thinking', 'Tự tạo động lực: Rèn luyện tư duy tích cực'),
+          bi('Resilience: Practise "bouncing back" after adversity, mistakes and failures', 'Khả năng phục hồi: Rèn luyện "đứng dậy" sau nghịch cảnh, sai lầm và thất bại'),
+          bi('Resilience: Practise "failing well"', 'Khả năng phục hồi: Rèn luyện cách "thất bại một cách tích cực"'),
+          bi('Resilience: Practise dealing with disappointment and unmet expectations', 'Khả năng phục hồi: Rèn luyện cách đối diện với thất vọng và kỳ vọng không được đáp ứng'),
+          bi('Resilience: Practise dealing with change', 'Khả năng phục hồi: Rèn luyện cách thích ứng với sự thay đổi'),
+        ],
+      },
+      {
+        name: bi('V. Reflection skills', 'V. Kỹ năng phản tư'),
+        indicators: [
+          bi('Develop new skills, techniques and strategies for effective learning', 'Phát triển kỹ năng, kỹ thuật và chiến lược mới để học tập hiệu quả'),
+          bi('Identify strengths and weaknesses of personal learning strategies (self-assessment)', 'Xác định điểm mạnh và điểm yếu trong chiến lược học tập của bản thân (tự đánh giá)'),
+          bi('Demonstrate flexibility in the selection and use of learning strategies', 'Thể hiện sự linh hoạt trong việc lựa chọn và sử dụng chiến lược học tập'),
+          bi('Try new ATL skills and evaluate their effectiveness', 'Thử nghiệm các kỹ năng ATL mới và đánh giá hiệu quả của chúng'),
+          bi('Consider content: What did I learn about today?', 'Suy ngẫm về nội dung: Hôm nay tôi đã học được điều gì?'),
+          bi("Consider content: What don't I yet understand?", 'Suy ngẫm về nội dung: Tôi chưa hiểu điều gì?'),
+          bi('Consider content: What questions do I have now?', 'Suy ngẫm về nội dung: Bây giờ tôi có những câu hỏi gì?'),
+          bi('Consider ATL skills development: What can I already do?', 'Suy ngẫm về phát triển kỹ năng ATL: Tôi đã có thể làm được gì?'),
+          bi('Consider ATL skills development: How can I share my skills to help peers who need more practice?', 'Suy ngẫm về phát triển kỹ năng ATL: Tôi có thể chia sẻ kỹ năng của mình thế nào để giúp bạn học cần luyện tập thêm?'),
+          bi('Consider ATL skills development: What will I work on next?', 'Suy ngẫm về phát triển kỹ năng ATL: Tiếp theo tôi sẽ rèn luyện điều gì?'),
+          bi('Consider personal learning strategies: What can I do to become a more efficient and effective learner?', 'Suy ngẫm về chiến lược học tập cá nhân: Tôi có thể làm gì để trở thành người học hiệu quả hơn?'),
+          bi('Consider personal learning strategies: How can I become more flexible in my choice of learning strategies?', 'Suy ngẫm về chiến lược học tập cá nhân: Làm sao để linh hoạt hơn trong việc chọn chiến lược học tập?'),
+          bi('Consider personal learning strategies: What factors are important for helping me learn well?', 'Suy ngẫm về chiến lược học tập cá nhân: Những yếu tố nào quan trọng giúp tôi học tốt?'),
+          bi('Focus on the process of creating by imitating the work of others', 'Tập trung vào quá trình sáng tạo bằng cách học hỏi từ tác phẩm của người khác'),
+          bi('Consider ethical, cultural and environmental implications', 'Suy xét các tác động về đạo đức, văn hóa và môi trường'),
+          bi('Keep a journal to record reflections', 'Ghi nhật ký để lưu lại những suy ngẫm'),
+        ],
+      },
+    ],
+  },
+  {
+    category: bi('Research', 'Nghiên cứu'),
+    clusters: [
+      {
+        name: bi('VI. Information literacy skills', 'VI. Kỹ năng năng lực thông tin'),
+        indicators: [
+          bi('Collect, record and verify data', 'Thu thập, ghi chép và xác minh dữ liệu'),
+          bi('Access information to be informed and inform others', 'Tiếp cận thông tin để tự nắm bắt và chia sẻ cho người khác'),
+          bi('Make connections between various sources of information', 'Kết nối thông tin giữa nhiều nguồn khác nhau'),
+          bi('Understand the benefits and limitations of personal sensory learning preferences when accessing, processing and recalling information', 'Hiểu lợi ích và hạn chế của phong cách học theo giác quan cá nhân khi tiếp cận, xử lý và ghi nhớ thông tin'),
+          bi('Use memory techniques to develop long-term memory', 'Sử dụng kỹ thuật ghi nhớ để phát triển trí nhớ dài hạn'),
+          bi('Present information in a variety of formats and platforms', 'Trình bày thông tin dưới nhiều định dạng và nền tảng khác nhau'),
+          bi('Collect and analyse data to identify solutions and make informed decisions', 'Thu thập và phân tích dữ liệu để tìm giải pháp và ra quyết định có cơ sở'),
+          bi('Process data and report results', 'Xử lý dữ liệu và báo cáo kết quả'),
+          bi('Evaluate and select information sources and digital tools based on their appropriateness to specific tasks', 'Đánh giá và lựa chọn nguồn thông tin, công cụ kỹ thuật số phù hợp với từng nhiệm vụ cụ thể'),
+          bi('Understand and use technology systems', 'Hiểu và sử dụng các hệ thống công nghệ'),
+          bi('Use critical-literacy skills to analyse and interpret media communications', 'Sử dụng kỹ năng đọc hiểu phản biện để phân tích và diễn giải thông tin truyền thông'),
+          bi('Understand and implement intellectual property rights', 'Hiểu và tuân thủ quyền sở hữu trí tuệ'),
+          bi('Create references and citations, use footnotes/endnotes and construct a bibliography according to recognized conventions', 'Tạo tài liệu tham khảo và trích dẫn, dùng chú thích và xây dựng danh mục tài liệu tham khảo theo quy chuẩn'),
+          bi('Identify primary and secondary sources', 'Phân biệt nguồn tài liệu sơ cấp và thứ cấp'),
+        ],
+      },
+      {
+        name: bi('VII. Media literacy skills', 'VII. Kỹ năng năng lực truyền thông'),
+        indicators: [
+          bi('Locate, organize, analyse, evaluate, synthesize and ethically use information from a variety of sources and media (including digital social media and online networks)', 'Tìm kiếm, sắp xếp, phân tích, đánh giá, tổng hợp và sử dụng thông tin có đạo đức từ nhiều nguồn và phương tiện (kể cả mạng xã hội và mạng trực tuyến)'),
+          bi('Demonstrate awareness of media interpretations of events and ideas (including digital social media)', 'Thể hiện nhận thức về cách truyền thông diễn giải sự kiện và ý tưởng (kể cả mạng xã hội)'),
+          bi('Make informed choices about personal viewing experiences', 'Đưa ra lựa chọn có ý thức về trải nghiệm xem/tiếp nhận thông tin cá nhân'),
+          bi('Understand the impact of media representations and modes of presentation', 'Hiểu tác động của cách truyền thông thể hiện và trình bày thông tin'),
+          bi('Seek a range of perspectives from multiple and varied sources', 'Tìm kiếm nhiều góc nhìn khác nhau từ đa dạng nguồn thông tin'),
+          bi('Communicate information and ideas effectively to multiple audiences using a variety of media and formats', 'Truyền đạt thông tin và ý tưởng hiệu quả tới nhiều đối tượng bằng nhiều phương tiện và định dạng khác nhau'),
+          bi('Compare, contrast and draw connections among (multi)media resources', 'So sánh, đối chiếu và kết nối giữa các nguồn tài nguyên đa phương tiện'),
+        ],
+      },
+    ],
+  },
+  {
+    category: bi('Thinking', 'Tư duy'),
+    clusters: [
+      {
+        name: bi('VIII. Critical-thinking skills', 'VIII. Kỹ năng tư duy phản biện'),
+        indicators: [
+          bi('Practise observing carefully in order to recognize problems', 'Rèn luyện quan sát cẩn thận để nhận diện vấn đề'),
+          bi('Gather and organize relevant information to formulate an argument', 'Thu thập và sắp xếp thông tin liên quan để xây dựng lập luận'),
+          bi('Recognize unstated assumptions and bias', 'Nhận diện các giả định ngầm và thiên kiến'),
+          bi('Interpret data', 'Diễn giải dữ liệu'),
+          bi('Evaluate evidence and arguments', 'Đánh giá bằng chứng và lập luận'),
+          bi('Recognize and evaluate propositions', 'Nhận diện và đánh giá các luận điểm'),
+          bi('Draw reasonable conclusions and generalizations', 'Rút ra kết luận và khái quát hợp lý'),
+          bi('Test generalizations and conclusions', 'Kiểm chứng các khái quát và kết luận'),
+          bi('Revise understanding based on new information and evidence', 'Điều chỉnh hiểu biết dựa trên thông tin và bằng chứng mới'),
+          bi('Evaluate and manage risk', 'Đánh giá và quản lý rủi ro'),
+          bi('Formulate factual, topical, conceptual and debatable questions', 'Đặt câu hỏi về sự kiện, chủ đề, khái niệm và các vấn đề có thể tranh luận'),
+          bi('Consider ideas from multiple perspectives', 'Xem xét ý tưởng từ nhiều góc nhìn khác nhau'),
+          bi('Develop contrary or opposing arguments', 'Xây dựng các lập luận trái chiều hoặc đối lập'),
+          bi('Analyse complex concepts and projects into their constituent parts and synthesize them to create new understanding', 'Phân tích các khái niệm và dự án phức tạp thành các thành phần cấu thành và tổng hợp lại để tạo hiểu biết mới'),
+          bi('Propose and evaluate a variety of solutions', 'Đề xuất và đánh giá nhiều giải pháp khác nhau'),
+          bi('Identify obstacles and challenges', 'Nhận diện trở ngại và thách thức'),
+          bi('Use models and simulations to explore complex systems and issues', 'Sử dụng mô hình và mô phỏng để khám phá các hệ thống và vấn đề phức tạp'),
+          bi('Identify trends and forecast possibilities', 'Nhận diện xu hướng và dự đoán khả năng xảy ra'),
+          bi('Troubleshoot systems and applications', 'Xử lý sự cố của hệ thống và ứng dụng'),
+        ],
+      },
+      {
+        name: bi('IX. Creative-thinking skills', 'IX. Kỹ năng tư duy sáng tạo'),
+        indicators: [
+          bi('Use brainstorming and visual diagrams to generate new ideas and inquiries', 'Sử dụng động não và sơ đồ trực quan để tạo ra ý tưởng và câu hỏi mới'),
+          bi('Consider multiple alternatives, including those that might be unlikely or impossible', 'Xem xét nhiều phương án khác nhau, kể cả những phương án khó xảy ra hoặc dường như không thể'),
+          bi('Create novel solutions to authentic problems', 'Tạo ra giải pháp mới cho các vấn đề thực tế'),
+          bi('Make unexpected or unusual connections between objects and/or ideas', 'Tạo ra những liên kết bất ngờ hoặc khác thường giữa các sự vật và/hoặc ý tưởng'),
+          bi('Design improvements to existing machines, media and technologies', 'Thiết kế cải tiến cho các máy móc, phương tiện và công nghệ hiện có'),
+          bi('Design new machines, media and technologies', 'Thiết kế máy móc, phương tiện và công nghệ mới'),
+          bi('Make guesses, ask "what if" questions and generate testable hypotheses', 'Đưa ra phỏng đoán, đặt câu hỏi "điều gì sẽ xảy ra nếu" và xây dựng giả thuyết có thể kiểm chứng'),
+          bi('Apply existing knowledge to generate new ideas, products or processes', 'Vận dụng kiến thức đã có để tạo ra ý tưởng, sản phẩm hoặc quy trình mới'),
+          bi('Create original works and ideas; use existing works and ideas in new ways', 'Tạo ra tác phẩm và ý tưởng nguyên bản; sử dụng tác phẩm và ý tưởng sẵn có theo cách mới'),
+          bi('Practise flexible thinking—develop multiple opposing, contradictory and complementary arguments', 'Rèn luyện tư duy linh hoạt — xây dựng nhiều lập luận đối lập, mâu thuẫn và bổ sung cho nhau'),
+          bi('Practise visible thinking strategies and techniques', 'Rèn luyện các chiến lược và kỹ thuật "tư duy hiện hình"'),
+          bi('Generate metaphors and analogies', 'Tạo ra các phép ẩn dụ và so sánh tương đồng'),
+        ],
+      },
+      {
+        name: bi('X. Transfer skills', 'X. Kỹ năng chuyển giao'),
+        indicators: [
+          bi('Use effective learning strategies in subject groups and disciplines', 'Sử dụng chiến lược học tập hiệu quả trong các nhóm môn học và lĩnh vực'),
+          bi('Apply skills and knowledge in unfamiliar situations', 'Vận dụng kỹ năng và kiến thức trong các tình huống chưa quen thuộc'),
+          bi('Inquire in different contexts to gain a different perspective', 'Tìm hiểu trong nhiều bối cảnh khác nhau để có góc nhìn mới'),
+          bi('Compare conceptual understanding across multiple subject groups and disciplines', 'So sánh hiểu biết khái niệm giữa nhiều nhóm môn học và lĩnh vực'),
+          bi('Make connections between subject groups and disciplines', 'Kết nối giữa các nhóm môn học và lĩnh vực'),
+          bi('Combine knowledge, understanding and skills to create products or solutions', 'Kết hợp kiến thức, hiểu biết và kỹ năng để tạo ra sản phẩm hoặc giải pháp'),
+          bi('Transfer current knowledge to learning of new technologies', 'Chuyển giao kiến thức hiện có sang việc học công nghệ mới'),
+          bi('Change the context of an inquiry to gain different perspectives', 'Thay đổi bối cảnh nghiên cứu để có góc nhìn khác'),
+        ],
+      },
+    ],
+  },
+];
+
+const RESOURCE_TYPES = ['video', 'poster', 'worksheet', 'rubric', 'other'];
 
 const STRINGS = {
   vi: {
@@ -365,8 +637,15 @@ const STRINGS = {
     gradePlaceholder: 'Ví dụ: Lớp 6, Lớp 10...',
     topicLabel: 'Mục tiêu học tập / chủ đề bài học',
     topicPlaceholder: 'Ví dụ: Phân tích nhân vật trong truyện ngắn...',
+    topicCaption: 'Bạn có thể cân nhắc bao gồm chi tiết về bài học và nhiệm vụ. Càng cung cấp nhiều thông tin, kết quả càng cụ thể.',
     skillLabel: 'Kỹ năng cần dạy',
     skillPlaceholder: 'Ví dụ: Tư duy phản biện, Hợp tác nhóm...',
+    atlCaptionPre: 'Hoặc chọn kỹ năng theo ',
+    atlLinkText: 'khung kỹ năng ATL của IB',
+    atlCaptionPost: ':',
+    atlCategoryPlaceholder: '1. Chọn nhóm kỹ năng...',
+    atlClusterPlaceholder: '2. Chọn cụm kỹ năng...',
+    atlIndicatorPlaceholder: '3. Chọn kỹ năng cụ thể...',
     hasStrategyLabel: 'Thầy/cô đã có chiến lược cho kỹ năng này chưa?',
     hasStrategyYes: 'Đã có',
     hasStrategyNo: 'Chưa có',
@@ -381,7 +660,6 @@ const STRINGS = {
     errNeedExisting: 'Vui lòng nhập tên chiến lược đã chọn.',
     errGeneric: 'Có lỗi xảy ra',
     errPrefix: 'Lỗi: ',
-    errNoImage: 'Không tạo được hình ảnh',
     stampSubject: 'Môn',
     stampGrade: 'Lớp',
     stampSkill: 'Kỹ năng',
@@ -389,14 +667,33 @@ const STRINGS = {
     sectionStrategy: 'Chiến lược',
     sectionActivities: 'Hoạt động gợi ý',
     sectionConsiderations: 'Lưu ý',
-    sectionMedia: 'Tài nguyên hình ảnh & video',
+    sectionResources: 'Tạo tài nguyên cho chiến lược này',
     howToUse: 'Cách triển khai:',
     templateIdea: 'Gợi ý phiếu/mẫu đi kèm:',
-    generateImageButton: '🖼️ Tạo hình ảnh minh họa',
-    generateImageLoading: 'Đang tạo hình ảnh...',
-    viewVideoButton: '🎬 Xem hướng dẫn tạo video',
+    resourceLabels: { video: 'Video', poster: 'Áp phích', worksheet: 'Phiếu bài tập', rubric: 'Phiếu đánh giá', other: 'Khác' },
+    resourceDetailQuestion: (label) => `Thầy/cô muốn tạo ${label.toLowerCase()} như thế nào?`,
+    resourceDetailPlaceholder: 'Mô tả chi tiết mong muốn của thầy/cô...',
+    resourceGenerateButton: 'Tạo →',
+    resourceGenerating: 'Đang soạn tài nguyên...',
+    handoffVideo: 'Ứng dụng này không thể tự tạo video, nhưng đây là cách thầy/cô có thể tự tạo:',
+    handoffImage: 'Ứng dụng này chưa thể tự tạo hình ảnh/video, nhưng đây là cách thầy/cô có thể tự tạo:',
+    videoSteps: [
+      'Bước 1: Mở ứng dụng Gemini (gemini.google.com) hoặc Google Flow (labs.google/flow)',
+      'Bước 2: Dán prompt bên dưới vào ô tạo video',
+      'Bước 3: Chọn chế độ nhanh (Fast) để tiết kiệm hạn mức miễn phí hằng ngày',
+      'Bước 4: Xem trước, chỉnh sửa prompt nếu cần, rồi tải video xuống',
+    ],
+    imageSteps: [
+      'Bước 1: Mở ứng dụng Gemini (gemini.google.com)',
+      'Bước 2: Chọn công cụ tạo ảnh (Nano Banana)',
+      'Bước 3: Dán prompt bên dưới vào ô tạo ảnh',
+      'Bước 4: Tải hình ảnh xuống khi ưng ý',
+    ],
     videoPromptLabel: 'Prompt để dán vào Gemini app hoặc Google Flow:',
-    videoStepsLabel: 'Các bước:',
+    imagePromptLabel: 'Prompt để dán vào công cụ tạo ảnh Gemini:',
+    copyButton: '📋 Sao chép prompt',
+    copiedButton: '✓ Đã sao chép',
+    copiedFallback: 'Đã chọn văn bản — nhấn Cmd/Ctrl+C để sao chép',
     restart: '↺ Bắt đầu lại từ đầu',
   },
   en: {
@@ -413,8 +710,15 @@ const STRINGS = {
     gradePlaceholder: 'E.g. Grade 6, Grade 10...',
     topicLabel: 'Learning objective / lesson topic',
     topicPlaceholder: 'E.g. Analyzing characters in a short story...',
+    topicCaption: 'You may want to include details about the lesson and task. The more information you provide, the more specific your results will be.',
     skillLabel: 'Skill to teach',
     skillPlaceholder: 'E.g. Critical thinking, Teamwork...',
+    atlCaptionPre: 'Or select a skill from the ',
+    atlLinkText: 'IB ATL skills framework',
+    atlCaptionPost: ':',
+    atlCategoryPlaceholder: '1. Choose a skill category...',
+    atlClusterPlaceholder: '2. Choose a cluster...',
+    atlIndicatorPlaceholder: '3. Choose a specific skill...',
     hasStrategyLabel: 'Do you already have a strategy for this skill?',
     hasStrategyYes: 'Yes',
     hasStrategyNo: 'Not yet',
@@ -429,7 +733,6 @@ const STRINGS = {
     errNeedExisting: 'Please enter the name of the chosen strategy.',
     errGeneric: 'Something went wrong',
     errPrefix: 'Error: ',
-    errNoImage: 'Could not generate image',
     stampSubject: 'Subject',
     stampGrade: 'Grade',
     stampSkill: 'Skill',
@@ -437,14 +740,33 @@ const STRINGS = {
     sectionStrategy: 'Strategy',
     sectionActivities: 'Suggested activities',
     sectionConsiderations: 'Considerations',
-    sectionMedia: 'Image & video resources',
+    sectionResources: 'Create some resources for this strategy',
     howToUse: 'How to use:',
     templateIdea: 'Template idea:',
-    generateImageButton: '🖼️ Generate illustration',
-    generateImageLoading: 'Generating image...',
-    viewVideoButton: '🎬 View video instructions',
+    resourceLabels: { video: 'Video', poster: 'Poster', worksheet: 'Worksheet', rubric: 'Assessment rubric', other: 'Other' },
+    resourceDetailQuestion: (label) => `What type of ${label.toLowerCase()} are you trying to create?`,
+    resourceDetailPlaceholder: 'Describe what you have in mind...',
+    resourceGenerateButton: 'Generate →',
+    resourceGenerating: 'Generating resource...',
+    handoffVideo: "This app can't generate video directly, but here's how you can create it yourself:",
+    handoffImage: "This app can't generate images or video directly yet, but here's how you can create it yourself:",
+    videoSteps: [
+      'Step 1: Open the Gemini app (gemini.google.com) or Google Flow (labs.google/flow)',
+      'Step 2: Paste the prompt below into the video creation box',
+      'Step 3: Choose Fast mode to save your daily free quota',
+      'Step 4: Preview, edit the prompt if needed, then download the video',
+    ],
+    imageSteps: [
+      'Step 1: Open the Gemini app (gemini.google.com)',
+      'Step 2: Select the image generation tool (Nano Banana)',
+      'Step 3: Paste the prompt below into the image creation box',
+      "Step 4: Download the image once you're happy with it",
+    ],
     videoPromptLabel: 'Prompt to paste into the Gemini app or Google Flow:',
-    videoStepsLabel: 'Steps:',
+    imagePromptLabel: 'Prompt to paste into the Gemini image tool:',
+    copyButton: '📋 Copy prompt',
+    copiedButton: '✓ Copied',
+    copiedFallback: 'Text selected — press Cmd/Ctrl+C to copy',
     restart: '↺ Start over',
   },
 };
@@ -461,6 +783,10 @@ const state = {
   hasStrategy: '',
   existingStrategy: '',
   result: null,
+  activeResourceType: null,
+  resourceLoading: false,
+  resourceResult: null,
+  resourceError: '',
 };
 
 function t() {
@@ -555,6 +881,7 @@ function renderStep() {
           <label>${s.topicLabel}</label>
           <textarea id="in-topic" placeholder="${escapeHtml(s.topicPlaceholder)}">${escapeHtml(state.topic)}</textarea>
         </div>
+        <p class="field-caption">${escapeHtml(s.topicCaption)}</p>
         <button class="primary" onclick="goNext(['in-topic:topic'])">${s.continueButton}</button>
       </div>`;
   } else if (state.step === 3) {
@@ -564,8 +891,17 @@ function renderStep() {
           <label>${s.skillLabel}</label>
           <input type="text" id="in-skill" value="${escapeHtml(state.skill)}" placeholder="${escapeHtml(s.skillPlaceholder)}" />
         </div>
+        <div class="atl-picker">
+          <p class="atl-caption">${s.atlCaptionPre}<a href="${ATL_PDF_URL}" target="_blank" rel="noopener">${s.atlLinkText}</a>${s.atlCaptionPost}</p>
+          <div class="atl-selects">
+            <select id="atl-category"></select>
+            <select id="atl-cluster" disabled></select>
+            <select id="atl-indicator" disabled></select>
+          </div>
+        </div>
         <button class="primary" onclick="goNext(['in-skill:skill'])">${s.continueButton}</button>
       </div>`;
+    setupAtlPicker();
   } else if (state.step === 4) {
     root.innerHTML = `
       <div class="card">
@@ -593,6 +929,57 @@ function renderStep() {
   } else if (state.step === 5) {
     renderResult();
   }
+}
+
+function setupAtlPicker() {
+  const s = t();
+  const catSel = document.getElementById('atl-category');
+  const clusterSel = document.getElementById('atl-cluster');
+  const indicatorSel = document.getElementById('atl-indicator');
+
+  catSel.innerHTML = `<option value="">${escapeHtml(s.atlCategoryPlaceholder)}</option>` +
+    ATL_FRAMEWORK.map((c, i) => `<option value="${i}">${escapeHtml(c.category[state.lang])}</option>`).join('');
+  clusterSel.innerHTML = `<option value="">${escapeHtml(s.atlClusterPlaceholder)}</option>`;
+  indicatorSel.innerHTML = `<option value="">${escapeHtml(s.atlIndicatorPlaceholder)}</option>`;
+
+  catSel.onchange = () => {
+    const idx = catSel.value;
+    indicatorSel.innerHTML = `<option value="">${escapeHtml(t().atlIndicatorPlaceholder)}</option>`;
+    indicatorSel.disabled = true;
+    if (idx === '') {
+      clusterSel.innerHTML = `<option value="">${escapeHtml(t().atlClusterPlaceholder)}</option>`;
+      clusterSel.disabled = true;
+      return;
+    }
+    const clusters = ATL_FRAMEWORK[idx].clusters;
+    clusterSel.innerHTML = `<option value="">${escapeHtml(t().atlClusterPlaceholder)}</option>` +
+      clusters.map((cl, i) => `<option value="${i}">${escapeHtml(cl.name[state.lang])}</option>`).join('');
+    clusterSel.disabled = false;
+  };
+
+  clusterSel.onchange = () => {
+    const catIdx = catSel.value;
+    const clIdx = clusterSel.value;
+    if (catIdx === '' || clIdx === '') {
+      indicatorSel.innerHTML = `<option value="">${escapeHtml(t().atlIndicatorPlaceholder)}</option>`;
+      indicatorSel.disabled = true;
+      return;
+    }
+    const indicators = ATL_FRAMEWORK[catIdx].clusters[clIdx].indicators;
+    indicatorSel.innerHTML = `<option value="">${escapeHtml(t().atlIndicatorPlaceholder)}</option>` +
+      indicators.map((ind, i) => `<option value="${i}">${escapeHtml(ind[state.lang])}</option>`).join('');
+    indicatorSel.disabled = false;
+  };
+
+  indicatorSel.onchange = () => {
+    const catIdx = catSel.value;
+    const clIdx = clusterSel.value;
+    const indIdx = indicatorSel.value;
+    if (catIdx === '' || clIdx === '' || indIdx === '') return;
+    const text = ATL_FRAMEWORK[catIdx].clusters[clIdx].indicators[indIdx][state.lang];
+    document.getElementById('in-skill').value = text;
+    state.skill = text;
+  };
 }
 
 function goNext(bindings) {
@@ -641,6 +1028,9 @@ async function submitForm() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || t().errGeneric);
     state.result = data;
+    state.activeResourceType = null;
+    state.resourceResult = null;
+    state.resourceError = '';
     state.step = 5;
     renderStep();
   } catch (err) {
@@ -648,6 +1038,16 @@ async function submitForm() {
     renderStep();
     showError(t().errPrefix + err.message);
   }
+}
+
+// Converts model-generated **bold** markers to <strong> after escaping, so stray asterisks
+// never show up literally even if the model doesn't follow the "no markdown" instruction.
+function formatModelText(str) {
+  if (!str) return '';
+  const escaped = escapeHtml(str);
+  return escaped
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
 }
 
 function renderResult() {
@@ -658,20 +1058,25 @@ function renderResult() {
   const strategyBlocks = (r.strategy_options || []).map((st) => `
     <div class="strategy-block">
       <h3>${escapeHtml(st.name)}</h3>
-      <p>${escapeHtml(st.description)}</p>
-      <p><span class="label-inline">${s.howToUse}</span> ${escapeHtml(st.how_to_use)}</p>
-      <p><span class="label-inline">${s.templateIdea}</span> ${escapeHtml(st.template_idea)}</p>
+      <p>${formatModelText(st.description)}</p>
+      <p><span class="label-inline">${s.howToUse}</span> ${formatModelText(st.how_to_use)}</p>
+      <p><span class="label-inline">${s.templateIdea}</span> ${formatModelText(st.template_idea)}</p>
     </div>
   `).join('');
 
   const activityBlocks = (r.activities || []).map((a) => `
     <div class="activity-card">
       <h4>${escapeHtml(a.title)}</h4>
-      <p>${escapeHtml(a.description)}</p>
+      <p>${formatModelText(a.description)}</p>
     </div>
   `).join('');
 
-  const considerationItems = (r.considerations || []).map((c) => `<li>${escapeHtml(c)}</li>`).join('');
+  const considerationItems = (r.considerations || []).map((c) => `<li>${formatModelText(c)}</li>`).join('');
+
+  const resourceButtons = RESOURCE_TYPES.map((rt) => {
+    const active = state.activeResourceType === rt ? ' active' : '';
+    return `<button class="resource-btn${active}" onclick="selectResourceType('${rt}')">${escapeHtml(s.resourceLabels[rt])}</button>`;
+  }).join('');
 
   root.innerHTML = `
     <div class="catalog-card">
@@ -696,63 +1101,150 @@ function renderResult() {
         <ul class="considerations">${considerationItems}</ul>
 
         <div class="perforation"></div>
-        <span class="section-label">${s.sectionMedia}</span>
-        <div class="media-actions">
-          ${r.image_suggestion && r.image_suggestion.should_generate
-            ? `<button class="secondary" id="img-btn" onclick="generateImage()">${s.generateImageButton}</button>` : ''}
-          ${r.video_suggestion && r.video_suggestion.should_suggest
-            ? `<button class="secondary" onclick="toggleVideoBox()">${s.viewVideoButton}</button>` : ''}
-        </div>
-        <div id="image-result-area"></div>
-        <div id="video-box-area" style="display:none;"></div>
+        <span class="section-label">${s.sectionResources}</span>
+        <div class="resource-grid">${resourceButtons}</div>
+        <div id="resource-panel-area"></div>
       </div>
     </div>
     <div class="restart-row"><button onclick="restart()">${s.restart}</button></div>
   `;
+
+  renderResourcePanel();
 }
 
-function toggleVideoBox() {
-  const area = document.getElementById('video-box-area');
-  const r = state.result;
+function selectResourceType(rt) {
+  state.activeResourceType = rt;
+  state.resourceResult = null;
+  state.resourceError = '';
+  renderResult();
+}
+
+function renderResourcePanel() {
+  const area = document.getElementById('resource-panel-area');
+  if (!area || !state.activeResourceType) { if (area) area.innerHTML = ''; return; }
   const s = t();
-  if (area.style.display === 'none') {
-    area.style.display = 'block';
-    area.innerHTML = `
-      <div class="video-box">
-        <span class="label-inline">${s.videoPromptLabel}</span>
-        <pre>${escapeHtml(r.video_suggestion.prompt_vi)}</pre>
-        <span class="label-inline">${s.videoStepsLabel}</span>
-        <ol>${(r.video_suggestion.instructions_vi || []).map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
-      </div>`;
-  } else {
-    area.style.display = 'none';
+  const rt = state.activeResourceType;
+  const label = s.resourceLabels[rt];
+
+  area.innerHTML = `
+    <div class="resource-panel">
+      <div class="field">
+        <label>${escapeHtml(s.resourceDetailQuestion(label))}</label>
+        <input type="text" id="resource-detail" placeholder="${escapeHtml(s.resourceDetailPlaceholder)}" />
+      </div>
+      <button class="primary" id="resource-generate-btn" onclick="generateResource()">${s.resourceGenerateButton}</button>
+      <div id="resource-result-area" class="resource-result"></div>
+    </div>`;
+
+  renderResourceResult();
+}
+
+function renderResourceResult() {
+  const area = document.getElementById('resource-result-area');
+  if (!area) return;
+  const s = t();
+
+  if (state.resourceLoading) {
+    area.innerHTML = `<p class="loading-inline">${escapeHtml(s.resourceGenerating)}</p>`;
+    return;
   }
+  if (state.resourceError) {
+    area.innerHTML = `<p style="color:#8a2e26;">${escapeHtml(state.resourceError)}</p>`;
+    return;
+  }
+  const r = state.resourceResult;
+  if (!r) { area.innerHTML = ''; return; }
+
+  if (r.kind === 'text') {
+    area.innerHTML = `
+      ${r.title ? `<h4>${escapeHtml(r.title)}</h4>` : ''}
+      <p>${formatModelText(r.content)}</p>
+    `;
+    return;
+  }
+
+  const isVideo = r.kind === 'video';
+  const handoffMsg = isVideo ? s.handoffVideo : s.handoffImage;
+  const steps = isVideo ? s.videoSteps : s.imageSteps;
+  const promptLabel = isVideo ? s.videoPromptLabel : s.imagePromptLabel;
+
+  area.innerHTML = `
+    <p class="handoff-msg">${escapeHtml(handoffMsg)}</p>
+    <ol>${steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
+    <span class="label-inline">${escapeHtml(promptLabel)}</span>
+    <pre class="prompt-box" id="resource-prompt-pre">${escapeHtml(r.prompt)}</pre>
+    <div class="copy-row">
+      <button class="secondary" id="copy-prompt-btn" onclick="copyResourcePrompt()">${s.copyButton}</button>
+    </div>
+  `;
 }
 
-async function generateImage() {
+async function copyResourcePrompt() {
   const s = t();
-  const btn = document.getElementById('img-btn');
-  btn.disabled = true;
-  btn.textContent = s.generateImageLoading;
-  const area = document.getElementById('image-result-area');
+  const btn = document.getElementById('copy-prompt-btn');
+  const pre = document.getElementById('resource-prompt-pre');
+  const text = state.resourceResult ? state.resourceResult.prompt : '';
+  const original = s.copyButton;
+
   try {
-    const res = await fetch(`${FUNC_BASE}/generate-image`, {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no-clipboard-api');
+    await navigator.clipboard.writeText(text);
+    btn.textContent = s.copiedButton;
+  } catch (e) {
+    if (pre) {
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    btn.textContent = s.copiedFallback;
+  }
+  setTimeout(() => { if (btn) btn.textContent = original; }, 2000);
+}
+
+async function generateResource() {
+  const s = t();
+  const detailEl = document.getElementById('resource-detail');
+  const detail = detailEl ? detailEl.value.trim() : '';
+  if (!detail) {
+    state.resourceError = s.errFillField;
+    renderResourceResult();
+    return;
+  }
+
+  state.resourceLoading = true;
+  state.resourceError = '';
+  state.resourceResult = null;
+  renderResourceResult();
+
+  try {
+    const res = await fetch(`${FUNC_BASE}/generate-resource`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         accessCode: state.accessCode,
-        prompt: state.result.image_suggestion.prompt_vi,
+        resourceType: state.activeResourceType,
+        detail,
+        context: {
+          subject: state.subject,
+          grade: state.grade,
+          topic: state.topic,
+          skill: state.skill,
+          strategyTitle: state.result.strategy_title,
+          strategies: state.result.strategy_options,
+        },
         language: state.lang,
       }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || s.errNoImage);
-    area.innerHTML = `<div class="image-result"><img src="data:${data.mimeType};base64,${data.base64}" alt="" /></div>`;
+    if (!res.ok) throw new Error(data.error || s.errGeneric);
+    state.resourceResult = data;
   } catch (err) {
-    area.innerHTML = `<p style="color:#8a2e26;">${escapeHtml(s.errPrefix + err.message)}</p>`;
+    state.resourceError = s.errPrefix + err.message;
   } finally {
-    btn.disabled = false;
-    btn.textContent = s.generateImageButton;
+    state.resourceLoading = false;
+    renderResourceResult();
   }
 }
 
@@ -760,6 +1252,9 @@ function restart() {
   state.step = 0;
   state.subject = state.grade = state.topic = state.skill = state.hasStrategy = state.existingStrategy = '';
   state.result = null;
+  state.activeResourceType = null;
+  state.resourceResult = null;
+  state.resourceError = '';
   renderStep();
 }
 
