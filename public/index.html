@@ -3,19 +3,18 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Huấn Luyện Viên Giảng Dạy</title>
+<title>Công cụ Lập Kế Hoạch Kỹ Năng Học Tập</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #f0eee3;
-    --ink: #232b26;
-    --ink-soft: #5a6259;
-    --teal: #2f6f5e;
-    --teal-dark: #204d41;
-    --ochre: #c97a2b;
+    --paper: #faf9f6;
+    --ink: #1a1a1a;
+    --ink-soft: #5c5c5c;
+    --gold: #f2a50b;
+    --gold-dark: #c4860a;
     --card: #ffffff;
-    --line: #d8d4c4;
+    --line: #e3ddd0;
     --radius: 4px;
   }
   * { box-sizing: border-box; }
@@ -23,30 +22,73 @@
     margin: 0;
     background: var(--paper);
     color: var(--ink);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Raleway', Arial, Helvetica, sans-serif;
     min-height: 100vh;
   }
   .wrap {
     max-width: 880px;
     margin: 0 auto;
-    padding: 48px 24px 96px;
+    padding: 32px 24px 96px;
   }
   header {
     margin-bottom: 40px;
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
     padding-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-logo {
+    height: 44px;
+    width: auto;
+    display: block;
+    border-radius: 3px;
   }
   header h1 {
-    font-family: 'Fraunces', serif;
-    font-weight: 700;
-    font-size: 2.1rem;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 800;
+    font-size: 1.9rem;
     margin: 0 0 6px;
     letter-spacing: -0.01em;
+    color: var(--ink);
   }
   header p {
     margin: 0;
     color: var(--ink-soft);
     font-size: 0.95rem;
+  }
+  .header-text h1 { display: block; }
+
+  .lang-toggle {
+    display: flex;
+    border: 1px solid var(--ink);
+    border-radius: 20px;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+  .lang-toggle button {
+    border: none;
+    background: #fff;
+    color: var(--ink);
+    padding: 7px 14px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  .lang-toggle button.active {
+    background: var(--gold);
+    color: #1a1a1a;
+    font-weight: 700;
   }
 
   .steps-rail {
@@ -66,8 +108,8 @@
     color: var(--ink-soft);
     background: var(--card);
   }
-  .step-tag.done { border-color: var(--teal); color: var(--teal-dark); }
-  .step-tag.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .step-tag.done { border-color: var(--gold-dark); color: var(--gold-dark); }
+  .step-tag.active { background: var(--gold); color: #1a1a1a; border-color: var(--gold); }
 
   .card {
     background: var(--card);
@@ -111,23 +153,23 @@
   .radio-row input { width: auto; }
 
   button.primary {
-    background: var(--teal);
-    color: #fff;
+    background: var(--gold);
+    color: #1a1a1a;
     border: none;
     padding: 13px 22px;
     border-radius: var(--radius);
     font-size: 0.95rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     font-family: inherit;
   }
-  button.primary:hover { background: var(--teal-dark); }
-  button.primary:disabled { background: #a9b3ad; cursor: wait; }
+  button.primary:hover { background: var(--gold-dark); }
+  button.primary:disabled { background: #cfcabb; cursor: wait; }
 
   button.secondary {
     background: #fff;
-    color: var(--teal-dark);
-    border: 1px solid var(--teal);
+    color: var(--gold-dark);
+    border: 1px solid var(--gold);
     padding: 10px 16px;
     border-radius: var(--radius);
     font-size: 0.85rem;
@@ -135,7 +177,7 @@
     cursor: pointer;
     font-family: inherit;
   }
-  button.secondary:hover { background: #eaf2ef; }
+  button.secondary:hover { background: #fef6e6; }
 
   #error-box {
     display: none;
@@ -146,6 +188,37 @@
     border-radius: var(--radius);
     margin-bottom: 20px;
     font-size: 0.9rem;
+  }
+
+  /* --- Access code modal --- */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 18, 12, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border-top: 4px solid var(--gold);
+    padding: 32px;
+    max-width: 420px;
+    width: 100%;
+  }
+  .modal-card h2 {
+    font-family: 'Raleway', sans-serif;
+    font-size: 1.3rem;
+    margin: 0 0 10px;
+  }
+  .modal-card p {
+    margin: 0 0 18px;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    line-height: 1.5;
   }
 
   /* --- Catalog card result styling --- */
@@ -169,7 +242,8 @@
   }
   .catalog-body { padding: 28px; }
   .catalog-body h2 {
-    font-family: 'Fraunces', serif;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 800;
     font-size: 1.5rem;
     margin: 0 0 4px;
   }
@@ -182,14 +256,14 @@
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--ochre);
+    color: var(--gold-dark);
     margin-bottom: 10px;
     display: block;
   }
   .strategy-block { margin-bottom: 22px; }
-  .strategy-block h3 { margin: 0 0 6px; font-size: 1.1rem; }
+  .strategy-block h3 { margin: 0 0 6px; font-size: 1.1rem; font-family: 'Raleway', sans-serif; font-weight: 700; }
   .strategy-block p { margin: 0 0 8px; line-height: 1.55; font-size: 0.95rem; }
-  .strategy-block .label-inline { font-weight: 600; }
+  .strategy-block .label-inline { font-weight: 700; }
 
   .activities-grid {
     display: grid;
@@ -202,7 +276,7 @@
     border-radius: var(--radius);
     padding: 16px;
   }
-  .activity-card h4 { margin: 0 0 6px; font-size: 0.98rem; }
+  .activity-card h4 { margin: 0 0 6px; font-size: 0.98rem; font-family: 'Raleway', sans-serif; font-weight: 700; }
   .activity-card p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--ink-soft); }
 
   ul.considerations { margin: 0; padding-left: 18px; }
@@ -245,26 +319,141 @@
   .restart-row button { background: none; border: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font-family: inherit; }
 
   .loading { text-align: center; padding: 40px; color: var(--ink-soft); font-style: italic; }
+
+  @media (max-width: 560px) {
+    header { flex-direction: column; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Huấn Luyện Viên Giảng Dạy</h1>
-    <p>Trợ lý giúp thầy cô xây dựng chiến lược dạy kỹ năng, phù hợp với môn học và chủ đề cụ thể.</p>
+    <div class="brand-row">
+      <img class="brand-logo" src="https://static.wixstatic.com/media/1b7319_a87db80a35f149a1b8458eb07917c60d~mv2.jpg" alt="HSCV logo" />
+      <div class="header-text">
+        <h1 id="app-title"></h1>
+        <p id="app-subtitle"></p>
+      </div>
+    </div>
+    <div class="lang-toggle" id="lang-toggle">
+      <button id="lang-vi" onclick="setLang('vi')">VI</button>
+      <button id="lang-en" onclick="setLang('en')">EN</button>
+    </div>
   </header>
 
   <div class="steps-rail" id="steps-rail"></div>
   <div id="error-box"></div>
   <div id="app-root"></div>
 </div>
+<div id="modal-root"></div>
 
 <script>
 const FUNC_BASE = '/.netlify/functions';
 
+const STRINGS = {
+  vi: {
+    title: 'Công cụ Lập Kế Hoạch Kỹ Năng Học Tập',
+    subtitle: 'Trợ lý giúp thầy cô xây dựng chiến lược dạy kỹ năng, phù hợp với môn học và chủ đề cụ thể.',
+    steps: ['Môn học', 'Khối lớp', 'Chủ đề', 'Kỹ năng', 'Chiến lược', 'Kết quả'],
+    modalTitle: 'Mã truy cập',
+    modalBody: 'Nếu trường bạn có cung cấp mã truy cập, vui lòng nhập bên dưới. Để trống nếu không có.',
+    modalPlaceholder: 'Để trống nếu không có',
+    modalButton: 'Tiếp tục →',
+    subjectLabel: 'Môn học',
+    subjectPlaceholder: 'Ví dụ: Ngữ văn, Khoa học, Toán...',
+    gradeLabel: 'Khối lớp',
+    gradePlaceholder: 'Ví dụ: Lớp 6, Lớp 10...',
+    topicLabel: 'Mục tiêu học tập / chủ đề bài học',
+    topicPlaceholder: 'Ví dụ: Phân tích nhân vật trong truyện ngắn...',
+    skillLabel: 'Kỹ năng cần dạy',
+    skillPlaceholder: 'Ví dụ: Tư duy phản biện, Hợp tác nhóm...',
+    hasStrategyLabel: 'Thầy/cô đã có chiến lược cho kỹ năng này chưa?',
+    hasStrategyYes: 'Đã có',
+    hasStrategyNo: 'Chưa có',
+    existingStrategyLabel: 'Tên chiến lược đã chọn',
+    existingStrategyPlaceholder: 'Ví dụ: Sơ đồ tư duy, Think-Pair-Share...',
+    continueButton: 'Tiếp tục →',
+    submitButton: 'Tạo gợi ý →',
+    submitLoading: 'Đang tạo...',
+    loadingMessage: 'Đang soạn gợi ý cho thầy/cô...',
+    errFillField: 'Vui lòng điền thông tin trước khi tiếp tục.',
+    errChooseOption: 'Vui lòng chọn một lựa chọn.',
+    errNeedExisting: 'Vui lòng nhập tên chiến lược đã chọn.',
+    errGeneric: 'Có lỗi xảy ra',
+    errPrefix: 'Lỗi: ',
+    errNoImage: 'Không tạo được hình ảnh',
+    stampSubject: 'Môn',
+    stampGrade: 'Lớp',
+    stampSkill: 'Kỹ năng',
+    defaultStrategyTitle: 'Chiến lược đề xuất',
+    sectionStrategy: 'Chiến lược',
+    sectionActivities: 'Hoạt động gợi ý',
+    sectionConsiderations: 'Lưu ý',
+    sectionMedia: 'Tài nguyên hình ảnh & video',
+    howToUse: 'Cách triển khai:',
+    templateIdea: 'Gợi ý phiếu/mẫu đi kèm:',
+    generateImageButton: '🖼️ Tạo hình ảnh minh họa',
+    generateImageLoading: 'Đang tạo hình ảnh...',
+    viewVideoButton: '🎬 Xem hướng dẫn tạo video',
+    videoPromptLabel: 'Prompt để dán vào Gemini app hoặc Google Flow:',
+    videoStepsLabel: 'Các bước:',
+    restart: '↺ Bắt đầu lại từ đầu',
+  },
+  en: {
+    title: 'Learning Skills Planning Tool',
+    subtitle: 'An assistant that helps teachers build skill-teaching strategies, tailored to a specific subject and topic.',
+    steps: ['Subject', 'Grade', 'Topic', 'Skill', 'Strategy', 'Result'],
+    modalTitle: 'Access Code',
+    modalBody: "If your school gave you an access code, enter it below. Leave it blank if you don't have one.",
+    modalPlaceholder: 'Leave blank if none',
+    modalButton: 'Continue →',
+    subjectLabel: 'Subject',
+    subjectPlaceholder: 'E.g. Literature, Science, Math...',
+    gradeLabel: 'Grade level',
+    gradePlaceholder: 'E.g. Grade 6, Grade 10...',
+    topicLabel: 'Learning objective / lesson topic',
+    topicPlaceholder: 'E.g. Analyzing characters in a short story...',
+    skillLabel: 'Skill to teach',
+    skillPlaceholder: 'E.g. Critical thinking, Teamwork...',
+    hasStrategyLabel: 'Do you already have a strategy for this skill?',
+    hasStrategyYes: 'Yes',
+    hasStrategyNo: 'Not yet',
+    existingStrategyLabel: 'Name of the chosen strategy',
+    existingStrategyPlaceholder: 'E.g. Mind map, Think-Pair-Share...',
+    continueButton: 'Continue →',
+    submitButton: 'Generate suggestions →',
+    submitLoading: 'Generating...',
+    loadingMessage: 'Preparing suggestions for you...',
+    errFillField: 'Please fill in the field before continuing.',
+    errChooseOption: 'Please choose an option.',
+    errNeedExisting: 'Please enter the name of the chosen strategy.',
+    errGeneric: 'Something went wrong',
+    errPrefix: 'Error: ',
+    errNoImage: 'Could not generate image',
+    stampSubject: 'Subject',
+    stampGrade: 'Grade',
+    stampSkill: 'Skill',
+    defaultStrategyTitle: 'Suggested strategy',
+    sectionStrategy: 'Strategy',
+    sectionActivities: 'Suggested activities',
+    sectionConsiderations: 'Considerations',
+    sectionMedia: 'Image & video resources',
+    howToUse: 'How to use:',
+    templateIdea: 'Template idea:',
+    generateImageButton: '🖼️ Generate illustration',
+    generateImageLoading: 'Generating image...',
+    viewVideoButton: '🎬 View video instructions',
+    videoPromptLabel: 'Prompt to paste into the Gemini app or Google Flow:',
+    videoStepsLabel: 'Steps:',
+    restart: '↺ Start over',
+  },
+};
+
 const state = {
   step: 0,
   accessCode: '',
+  accessConfirmed: false,
+  lang: 'vi',
   subject: '',
   grade: '',
   topic: '',
@@ -274,15 +463,58 @@ const state = {
   result: null,
 };
 
-const STEP_LABELS = ['Môn học', 'Khối lớp', 'Chủ đề', 'Kỹ năng', 'Chiến lược', 'Kết quả'];
+function t() {
+  return STRINGS[state.lang];
+}
+
+function setLang(lang) {
+  state.lang = lang;
+  renderChrome();
+  renderModal();
+  renderStep();
+}
+
+function renderChrome() {
+  document.title = t().title;
+  document.getElementById('app-title').textContent = t().title;
+  document.getElementById('app-subtitle').textContent = t().subtitle;
+  document.getElementById('lang-vi').classList.toggle('active', state.lang === 'vi');
+  document.getElementById('lang-en').classList.toggle('active', state.lang === 'en');
+}
+
+function renderModal() {
+  const root = document.getElementById('modal-root');
+  if (state.accessConfirmed) {
+    root.innerHTML = '';
+    return;
+  }
+  root.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal-card">
+        <h2>${t().modalTitle}</h2>
+        <p>${t().modalBody}</p>
+        <div class="field">
+          <input type="text" id="in-access" value="${escapeHtml(state.accessCode)}" placeholder="${escapeHtml(t().modalPlaceholder)}" />
+        </div>
+        <button class="primary" onclick="confirmAccessCode()">${t().modalButton}</button>
+      </div>
+    </div>`;
+}
+
+function confirmAccessCode() {
+  const el = document.getElementById('in-access');
+  state.accessCode = el.value.trim();
+  state.accessConfirmed = true;
+  renderModal();
+}
 
 function renderRail() {
   const rail = document.getElementById('steps-rail');
-  rail.innerHTML = STEP_LABELS.map((label, i) => {
+  rail.innerHTML = t().steps.map((label, i) => {
     let cls = 'step-tag';
     if (i < state.step) cls += ' done';
     if (i === state.step) cls += ' active';
-    return `<div class="${cls}">${i + 1}. ${label}</div>`;
+    return `<div class="${cls}">${i + 1}. ${escapeHtml(label)}</div>`;
   }).join('');
 }
 
@@ -296,62 +528,59 @@ function renderStep() {
   showError('');
   renderRail();
   const root = document.getElementById('app-root');
+  const s = t();
 
   if (state.step === 0) {
     root.innerHTML = `
       <div class="card">
         <div class="field">
-          <label>Mã truy cập (nếu trường bạn có cung cấp)</label>
-          <input type="text" id="in-access" value="${state.accessCode}" placeholder="Để trống nếu không có" />
+          <label>${s.subjectLabel}</label>
+          <input type="text" id="in-subject" value="${escapeHtml(state.subject)}" placeholder="${escapeHtml(s.subjectPlaceholder)}" />
         </div>
-        <div class="field">
-          <label>Môn học</label>
-          <input type="text" id="in-subject" value="${state.subject}" placeholder="Ví dụ: Ngữ văn, Khoa học, Toán..." />
-        </div>
-        <button class="primary" onclick="goNext(['in-access:accessCode','in-subject:subject'])">Tiếp tục →</button>
+        <button class="primary" onclick="goNext(['in-subject:subject'])">${s.continueButton}</button>
       </div>`;
   } else if (state.step === 1) {
     root.innerHTML = `
       <div class="card">
         <div class="field">
-          <label>Khối lớp</label>
-          <input type="text" id="in-grade" value="${state.grade}" placeholder="Ví dụ: Lớp 6, Lớp 10..." />
+          <label>${s.gradeLabel}</label>
+          <input type="text" id="in-grade" value="${escapeHtml(state.grade)}" placeholder="${escapeHtml(s.gradePlaceholder)}" />
         </div>
-        <button class="primary" onclick="goNext(['in-grade:grade'])">Tiếp tục →</button>
+        <button class="primary" onclick="goNext(['in-grade:grade'])">${s.continueButton}</button>
       </div>`;
   } else if (state.step === 2) {
     root.innerHTML = `
       <div class="card">
         <div class="field">
-          <label>Mục tiêu học tập / chủ đề bài học</label>
-          <textarea id="in-topic" placeholder="Ví dụ: Phân tích nhân vật trong truyện ngắn...">${state.topic}</textarea>
+          <label>${s.topicLabel}</label>
+          <textarea id="in-topic" placeholder="${escapeHtml(s.topicPlaceholder)}">${escapeHtml(state.topic)}</textarea>
         </div>
-        <button class="primary" onclick="goNext(['in-topic:topic'])">Tiếp tục →</button>
+        <button class="primary" onclick="goNext(['in-topic:topic'])">${s.continueButton}</button>
       </div>`;
   } else if (state.step === 3) {
     root.innerHTML = `
       <div class="card">
         <div class="field">
-          <label>Kỹ năng cần dạy</label>
-          <input type="text" id="in-skill" value="${state.skill}" placeholder="Ví dụ: Tư duy phản biện, Hợp tác nhóm..." />
+          <label>${s.skillLabel}</label>
+          <input type="text" id="in-skill" value="${escapeHtml(state.skill)}" placeholder="${escapeHtml(s.skillPlaceholder)}" />
         </div>
-        <button class="primary" onclick="goNext(['in-skill:skill'])">Tiếp tục →</button>
+        <button class="primary" onclick="goNext(['in-skill:skill'])">${s.continueButton}</button>
       </div>`;
   } else if (state.step === 4) {
     root.innerHTML = `
       <div class="card">
         <div class="field">
-          <label>Thầy/cô đã có chiến lược cho kỹ năng này chưa?</label>
+          <label>${s.hasStrategyLabel}</label>
           <div class="radio-row">
-            <label><input type="radio" name="hs" value="yes" ${state.hasStrategy === 'yes' ? 'checked' : ''}/> Đã có</label>
-            <label><input type="radio" name="hs" value="no" ${state.hasStrategy === 'no' ? 'checked' : ''}/> Chưa có</label>
+            <label><input type="radio" name="hs" value="yes" ${state.hasStrategy === 'yes' ? 'checked' : ''}/> ${s.hasStrategyYes}</label>
+            <label><input type="radio" name="hs" value="no" ${state.hasStrategy === 'no' ? 'checked' : ''}/> ${s.hasStrategyNo}</label>
           </div>
         </div>
         <div class="field" id="existing-strategy-field" style="display:${state.hasStrategy === 'yes' ? 'block' : 'none'}">
-          <label>Tên chiến lược đã chọn</label>
-          <input type="text" id="in-existing" value="${state.existingStrategy}" placeholder="Ví dụ: Sơ đồ tư duy, Think-Pair-Share..." />
+          <label>${s.existingStrategyLabel}</label>
+          <input type="text" id="in-existing" value="${escapeHtml(state.existingStrategy)}" placeholder="${escapeHtml(s.existingStrategyPlaceholder)}" />
         </div>
-        <button class="primary" id="submit-btn" onclick="submitForm()">Tạo gợi ý →</button>
+        <button class="primary" id="submit-btn" onclick="submitForm()">${s.submitButton}</button>
       </div>`;
 
     document.querySelectorAll('input[name="hs"]').forEach((r) => {
@@ -371,27 +600,28 @@ function goNext(bindings) {
   bindings.forEach((b) => {
     const [elId, key] = b.split(':');
     const val = document.getElementById(elId).value.trim();
-    if (key !== 'accessCode' && !val) ok = false;
+    if (!val) ok = false;
     state[key] = val;
   });
-  if (!ok) { showError('Vui lòng điền thông tin trước khi tiếp tục.'); return; }
+  if (!ok) { showError(t().errFillField); return; }
   state.step += 1;
   renderStep();
 }
 
 async function submitForm() {
+  const s = t();
   const existingEl = document.getElementById('in-existing');
   if (existingEl) state.existingStrategy = existingEl.value.trim();
-  if (!state.hasStrategy) { showError('Vui lòng chọn một lựa chọn.'); return; }
+  if (!state.hasStrategy) { showError(s.errChooseOption); return; }
   if (state.hasStrategy === 'yes' && !state.existingStrategy) {
-    showError('Vui lòng nhập tên chiến lược đã chọn.'); return;
+    showError(s.errNeedExisting); return;
   }
 
   const btn = document.getElementById('submit-btn');
   btn.disabled = true;
-  btn.textContent = 'Đang tạo...';
+  btn.textContent = s.submitLoading;
 
-  document.getElementById('app-root').innerHTML = '<div class="loading">Đang soạn gợi ý cho thầy/cô...</div>';
+  document.getElementById('app-root').innerHTML = `<div class="loading">${escapeHtml(s.loadingMessage)}</div>`;
 
   try {
     const res = await fetch(`${FUNC_BASE}/coach`, {
@@ -405,30 +635,32 @@ async function submitForm() {
         skill: state.skill,
         hasStrategy: state.hasStrategy,
         existingStrategy: state.existingStrategy,
+        language: state.lang,
       }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Có lỗi xảy ra');
+    if (!res.ok) throw new Error(data.error || t().errGeneric);
     state.result = data;
     state.step = 5;
     renderStep();
   } catch (err) {
     state.step = 4;
     renderStep();
-    showError('Lỗi: ' + err.message);
+    showError(t().errPrefix + err.message);
   }
 }
 
 function renderResult() {
   const r = state.result;
+  const s = t();
   const root = document.getElementById('app-root');
 
-  const strategyBlocks = (r.strategy_options || []).map((s) => `
+  const strategyBlocks = (r.strategy_options || []).map((st) => `
     <div class="strategy-block">
-      <h3>${escapeHtml(s.name)}</h3>
-      <p>${escapeHtml(s.description)}</p>
-      <p><span class="label-inline">Cách triển khai:</span> ${escapeHtml(s.how_to_use)}</p>
-      <p><span class="label-inline">Gợi ý phiếu/mẫu đi kèm:</span> ${escapeHtml(s.template_idea)}</p>
+      <h3>${escapeHtml(st.name)}</h3>
+      <p>${escapeHtml(st.description)}</p>
+      <p><span class="label-inline">${s.howToUse}</span> ${escapeHtml(st.how_to_use)}</p>
+      <p><span class="label-inline">${s.templateIdea}</span> ${escapeHtml(st.template_idea)}</p>
     </div>
   `).join('');
 
@@ -444,52 +676,53 @@ function renderResult() {
   root.innerHTML = `
     <div class="catalog-card">
       <div class="catalog-stamp">
-        <span>Môn: ${escapeHtml(state.subject)}</span>
-        <span>Lớp: ${escapeHtml(state.grade)}</span>
-        <span>Kỹ năng: ${escapeHtml(state.skill)}</span>
+        <span>${s.stampSubject}: ${escapeHtml(state.subject)}</span>
+        <span>${s.stampGrade}: ${escapeHtml(state.grade)}</span>
+        <span>${s.stampSkill}: ${escapeHtml(state.skill)}</span>
       </div>
       <div class="catalog-body">
-        <h2>${escapeHtml(r.strategy_title || 'Chiến lược đề xuất')}</h2>
+        <h2>${escapeHtml(r.strategy_title || s.defaultStrategyTitle)}</h2>
 
         <div class="perforation"></div>
-        <span class="section-label">Chiến lược</span>
+        <span class="section-label">${s.sectionStrategy}</span>
         ${strategyBlocks}
 
         <div class="perforation"></div>
-        <span class="section-label">Hoạt động gợi ý</span>
+        <span class="section-label">${s.sectionActivities}</span>
         <div class="activities-grid">${activityBlocks}</div>
 
         <div class="perforation"></div>
-        <span class="section-label">Lưu ý</span>
+        <span class="section-label">${s.sectionConsiderations}</span>
         <ul class="considerations">${considerationItems}</ul>
 
         <div class="perforation"></div>
-        <span class="section-label">Tài nguyên hình ảnh &amp; video</span>
+        <span class="section-label">${s.sectionMedia}</span>
         <div class="media-actions">
           ${r.image_suggestion && r.image_suggestion.should_generate
-            ? `<button class="secondary" id="img-btn" onclick="generateImage()">🖼️ Tạo hình ảnh minh họa</button>` : ''}
+            ? `<button class="secondary" id="img-btn" onclick="generateImage()">${s.generateImageButton}</button>` : ''}
           ${r.video_suggestion && r.video_suggestion.should_suggest
-            ? `<button class="secondary" onclick="toggleVideoBox()">🎬 Xem hướng dẫn tạo video</button>` : ''}
+            ? `<button class="secondary" onclick="toggleVideoBox()">${s.viewVideoButton}</button>` : ''}
         </div>
         <div id="image-result-area"></div>
         <div id="video-box-area" style="display:none;"></div>
       </div>
     </div>
-    <div class="restart-row"><button onclick="restart()">↺ Bắt đầu lại từ đầu</button></div>
+    <div class="restart-row"><button onclick="restart()">${s.restart}</button></div>
   `;
 }
 
 function toggleVideoBox() {
   const area = document.getElementById('video-box-area');
   const r = state.result;
+  const s = t();
   if (area.style.display === 'none') {
     area.style.display = 'block';
     area.innerHTML = `
       <div class="video-box">
-        <span class="label-inline">Prompt để dán vào Gemini app hoặc Google Flow:</span>
+        <span class="label-inline">${s.videoPromptLabel}</span>
         <pre>${escapeHtml(r.video_suggestion.prompt_vi)}</pre>
-        <span class="label-inline">Các bước:</span>
-        <ol>${(r.video_suggestion.instructions_vi || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+        <span class="label-inline">${s.videoStepsLabel}</span>
+        <ol>${(r.video_suggestion.instructions_vi || []).map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
       </div>`;
   } else {
     area.style.display = 'none';
@@ -497,9 +730,10 @@ function toggleVideoBox() {
 }
 
 async function generateImage() {
+  const s = t();
   const btn = document.getElementById('img-btn');
   btn.disabled = true;
-  btn.textContent = 'Đang tạo hình ảnh...';
+  btn.textContent = s.generateImageLoading;
   const area = document.getElementById('image-result-area');
   try {
     const res = await fetch(`${FUNC_BASE}/generate-image`, {
@@ -508,16 +742,17 @@ async function generateImage() {
       body: JSON.stringify({
         accessCode: state.accessCode,
         prompt: state.result.image_suggestion.prompt_vi,
+        language: state.lang,
       }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Không tạo được hình ảnh');
-    area.innerHTML = `<div class="image-result"><img src="data:${data.mimeType};base64,${data.base64}" alt="Hình minh họa" /></div>`;
+    if (!res.ok) throw new Error(data.error || s.errNoImage);
+    area.innerHTML = `<div class="image-result"><img src="data:${data.mimeType};base64,${data.base64}" alt="" /></div>`;
   } catch (err) {
-    area.innerHTML = `<p style="color:#8a2e26;">Lỗi: ${escapeHtml(err.message)}</p>`;
+    area.innerHTML = `<p style="color:#8a2e26;">${escapeHtml(s.errPrefix + err.message)}</p>`;
   } finally {
     btn.disabled = false;
-    btn.textContent = '🖼️ Tạo hình ảnh minh họa';
+    btn.textContent = s.generateImageButton;
   }
 }
 
@@ -535,6 +770,8 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+renderChrome();
+renderModal();
 renderStep();
 </script>
 </body>

@@ -1,10 +1,27 @@
-const { SYSTEM_PROMPT } = require('./systemPrompt');
+const { buildSystemPrompt } = require('./systemPrompt');
 
 // Simple shared access code so the free API key isn't wide open to the whole internet.
 // Set ACCESS_CODE in Netlify env vars. Leave it unset to disable this check.
 const ACCESS_CODE = process.env.ACCESS_CODE;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const MODEL = 'gemini-2.5-flash'; // cheap/free-tier model; swap here if Google migrates it
+
+const MESSAGES = {
+  vi: {
+    wrongAccessCode: 'Sai mã truy cập',
+    missingFields: 'Thiếu thông tin bắt buộc',
+    noValidResponse: 'Không nhận được phản hồi hợp lệ từ mô hình',
+    badJson: 'Phản hồi không đúng định dạng JSON',
+    serverError: 'Lỗi máy chủ',
+  },
+  en: {
+    wrongAccessCode: 'Incorrect access code',
+    missingFields: 'Missing required information',
+    noValidResponse: 'Did not receive a valid response from the model',
+    badJson: 'Model response was not valid JSON',
+    serverError: 'Server error',
+  },
+};
 
 exports.handler = async (event) => {
   const headers = {
@@ -27,14 +44,16 @@ exports.handler = async (event) => {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON body' }) };
   }
 
-  const { accessCode, subject, grade, topic, skill, hasStrategy, existingStrategy } = payload;
+  const { accessCode, subject, grade, topic, skill, hasStrategy, existingStrategy, language } = payload;
+  const lang = language === 'en' ? 'en' : 'vi';
+  const msg = MESSAGES[lang];
 
   if (ACCESS_CODE && accessCode !== ACCESS_CODE) {
-    return { statusCode: 401, headers, body: JSON.stringify({ error: 'Sai mã truy cập' }) };
+    return { statusCode: 401, headers, body: JSON.stringify({ error: msg.wrongAccessCode }) };
   }
 
   if (!subject || !grade || !topic || !skill || !hasStrategy) {
-    return { statusCode: 400, headers, body: JSON.stringify({ error: 'Thiếu thông tin bắt buộc' }) };
+    return { statusCode: 400, headers, body: JSON.stringify({ error: msg.missingFields }) };
   }
 
   const userContent = `
@@ -54,7 +73,7 @@ ${hasStrategy === 'yes' ? `Chiến lược đã chọn: ${existingStrategy || ''
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: userContent }] }],
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          systemInstruction: { parts: [{ text: buildSystemPrompt(lang) }] },
           generationConfig: {
             responseMimeType: 'application/json',
             temperature: 0.7,
@@ -72,18 +91,18 @@ ${hasStrategy === 'yes' ? `Chiến lược đã chọn: ${existingStrategy || ''
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (!rawText) {
-      return { statusCode: 502, headers, body: JSON.stringify({ error: 'Không nhận được phản hồi hợp lệ từ mô hình' }) };
+      return { statusCode: 502, headers, body: JSON.stringify({ error: msg.noValidResponse }) };
     }
 
     let parsed;
     try {
       parsed = JSON.parse(rawText);
     } catch (e) {
-      return { statusCode: 502, headers, body: JSON.stringify({ error: 'Phản hồi không đúng định dạng JSON', raw: rawText }) };
+      return { statusCode: 502, headers, body: JSON.stringify({ error: msg.badJson, raw: rawText }) };
     }
 
     return { statusCode: 200, headers, body: JSON.stringify(parsed) };
   } catch (err) {
-    return { statusCode: 500, headers, body: JSON.stringify({ error: 'Lỗi máy chủ', detail: String(err) }) };
+    return { statusCode: 500, headers, body: JSON.stringify({ error: msg.serverError, detail: String(err) }) };
   }
 };
