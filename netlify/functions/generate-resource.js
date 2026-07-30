@@ -71,7 +71,20 @@ exports.handler = async (event) => {
     .map((s) => `- ${s.name}: ${s.description || ''}`)
     .join('\n');
 
-  const userContent = `
+  const userContent = lang === 'en'
+    ? `
+Subject: ${subject || ''}
+Grade: ${grade || ''}
+Topic: ${topic || ''}
+Skill: ${skill || ''}
+Strategy name: ${strategyTitle || ''}
+Strategy details:
+${strategiesText}
+
+resource_type: ${resourceType}
+detail (teacher's description): ${detail}
+`.trim()
+    : `
 Môn học: ${subject || ''}
 Khối lớp: ${grade || ''}
 Chủ đề: ${topic || ''}
