@@ -1,0 +1,9 @@
+{
+  "name": "instructional-coach-app",
+  "version": "1.0.0",
+  "description": "Vietnamese-language instructional coaching app for teachers — skill strategies, activities, and image/video resources.",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

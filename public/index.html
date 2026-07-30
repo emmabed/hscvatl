@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Huấn Luyện Viên Giảng Dạy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f0eee3;
+    --ink: #232b26;
+    --ink-soft: #5a6259;
+    --teal: #2f6f5e;
+    --teal-dark: #204d41;
+    --ochre: #c97a2b;
+    --card: #ffffff;
+    --line: #d8d4c4;
+    --radius: 4px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+  header {
+    margin-bottom: 40px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 20px;
+  }
+  header h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 2.1rem;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .steps-rail {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .step-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--ink-soft);
+    background: var(--card);
+  }
+  .step-tag.done { border-color: var(--teal); color: var(--teal-dark); }
+  .step-tag.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+
+  .field { margin-bottom: 20px; }
+  .field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.95rem;
+    background: #fff;
+  }
+  .field textarea { min-height: 70px; resize: vertical; }
+
+  .radio-row { display: flex; gap: 10px; }
+  .radio-row label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+  .radio-row input { width: auto; }
+
+  button.primary {
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    padding: 13px 22px;
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button.primary:hover { background: var(--teal-dark); }
+  button.primary:disabled { background: #a9b3ad; cursor: wait; }
+
+  button.secondary {
+    background: #fff;
+    color: var(--teal-dark);
+    border: 1px solid var(--teal);
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button.secondary:hover { background: #eaf2ef; }
+
+  #error-box {
+    display: none;
+    background: #fbeceb;
+    border: 1px solid #d99a95;
+    color: #8a2e26;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+  }
+
+  /* --- Catalog card result styling --- */
+  .catalog-card {
+    background: var(--card);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .catalog-stamp {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    padding: 10px 20px;
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    text-transform: uppercase;
+  }
+  .catalog-body { padding: 28px; }
+  .catalog-body h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    margin: 0 0 4px;
+  }
+  .perforation {
+    border-top: 1px dashed var(--line);
+    margin: 22px 0;
+  }
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ochre);
+    margin-bottom: 10px;
+    display: block;
+  }
+  .strategy-block { margin-bottom: 22px; }
+  .strategy-block h3 { margin: 0 0 6px; font-size: 1.1rem; }
+  .strategy-block p { margin: 0 0 8px; line-height: 1.55; font-size: 0.95rem; }
+  .strategy-block .label-inline { font-weight: 600; }
+
+  .activities-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 640px) { .activities-grid { grid-template-columns: 1fr; } }
+  .activity-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .activity-card h4 { margin: 0 0 6px; font-size: 0.98rem; }
+  .activity-card p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--ink-soft); }
+
+  ul.considerations { margin: 0; padding-left: 18px; }
+  ul.considerations li { margin-bottom: 6px; font-size: 0.92rem; line-height: 1.5; }
+
+  .media-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .image-result img {
+    max-width: 100%;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    margin-top: 14px;
+  }
+
+  .video-box {
+    background: #f7f6f0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-top: 14px;
+  }
+  .video-box pre {
+    white-space: pre-wrap;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    background: #fff;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin: 10px 0;
+  }
+  .video-box ol { margin: 10px 0 0; padding-left: 20px; font-size: 0.9rem; }
+
+  .restart-row { text-align: center; margin-top: 32px; }
+  .restart-row button { background: none; border: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font-family: inherit; }
+
+  .loading { text-align: center; padding: 40px; color: var(--ink-soft); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Huấn Luyện Viên Giảng Dạy</h1>
+    <p>Trợ lý giúp thầy cô xây dựng chiến lược dạy kỹ năng, phù hợp với môn học và chủ đề cụ thể.</p>
+  </header>
+
+  <div class="steps-rail" id="steps-rail"></div>
+  <div id="error-box"></div>
+  <div id="app-root"></div>
+</div>
+
+<script>
+const FUNC_BASE = '/.netlify/functions';
+
+const state = {
+  step: 0,
+  accessCode: '',
+  subject: '',
+  grade: '',
+  topic: '',
+  skill: '',
+  hasStrategy: '',
+  existingStrategy: '',
+  result: null,
+};
+
+const STEP_LABELS = ['Môn học', 'Khối lớp', 'Chủ đề', 'Kỹ năng', 'Chiến lược', 'Kết quả'];
+
+function renderRail() {
+  const rail = document.getElementById('steps-rail');
+  rail.innerHTML = STEP_LABELS.map((label, i) => {
+    let cls = 'step-tag';
+    if (i < state.step) cls += ' done';
+    if (i === state.step) cls += ' active';
+    return `<div class="${cls}">${i + 1}. ${label}</div>`;
+  }).join('');
+}
+
+function showError(msg) {
+  const box = document.getElementById('error-box');
+  box.textContent = msg;
+  box.style.display = msg ? 'block' : 'none';
+}
+
+function renderStep() {
+  showError('');
+  renderRail();
+  const root = document.getElementById('app-root');
+
+  if (state.step === 0) {
+    root.innerHTML = `
+      <div class="card">
+        <div class="field">
+          <label>Mã truy cập (nếu trường bạn có cung cấp)</label>
+          <input type="text" id="in-access" value="${state.accessCode}" placeholder="Để trống nếu không có" />
+        </div>
+        <div class="field">
+          <label>Môn học</label>
+          <input type="text" id="in-subject" value="${state.subject}" placeholder="Ví dụ: Ngữ văn, Khoa học, Toán..." />
+        </div>
+        <button class="primary" onclick="goNext(['in-access:accessCode','in-subject:subject'])">Tiếp tục →</button>
+      </div>`;
+  } else if (state.step === 1) {
+    root.innerHTML = `
+      <div class="card">
+        <div class="field">
+          <label>Khối lớp</label>
+          <input type="text" id="in-grade" value="${state.grade}" placeholder="Ví dụ: Lớp 6, Lớp 10..." />
+        </div>
+        <button class="primary" onclick="goNext(['in-grade:grade'])">Tiếp tục →</button>
+      </div>`;
+  } else if (state.step === 2) {
+    root.innerHTML = `
+      <div class="card">
+        <div class="field">
+          <label>Mục tiêu học tập / chủ đề bài học</label>
+          <textarea id="in-topic" placeholder="Ví dụ: Phân tích nhân vật trong truyện ngắn...">${state.topic}</textarea>
+        </div>
+        <button class="primary" onclick="goNext(['in-topic:topic'])">Tiếp tục →</button>
+      </div>`;
+  } else if (state.step === 3) {
+    root.innerHTML = `
+      <div class="card">
+        <div class="field">
+          <label>Kỹ năng cần dạy</label>
+          <input type="text" id="in-skill" value="${state.skill}" placeholder="Ví dụ: Tư duy phản biện, Hợp tác nhóm..." />
+        </div>
+        <button class="primary" onclick="goNext(['in-skill:skill'])">Tiếp tục →</button>
+      </div>`;
+  } else if (state.step === 4) {
+    root.innerHTML = `
+      <div class="card">
+        <div class="field">
+          <label>Thầy/cô đã có chiến lược cho kỹ năng này chưa?</label>
+          <div class="radio-row">
+            <label><input type="radio" name="hs" value="yes" ${state.hasStrategy === 'yes' ? 'checked' : ''}/> Đã có</label>
+            <label><input type="radio" name="hs" value="no" ${state.hasStrategy === 'no' ? 'checked' : ''}/> Chưa có</label>
+          </div>
+        </div>
+        <div class="field" id="existing-strategy-field" style="display:${state.hasStrategy === 'yes' ? 'block' : 'none'}">
+          <label>Tên chiến lược đã chọn</label>
+          <input type="text" id="in-existing" value="${state.existingStrategy}" placeholder="Ví dụ: Sơ đồ tư duy, Think-Pair-Share..." />
+        </div>
+        <button class="primary" id="submit-btn" onclick="submitForm()">Tạo gợi ý →</button>
+      </div>`;
+
+    document.querySelectorAll('input[name="hs"]').forEach((r) => {
+      r.addEventListener('change', (e) => {
+        state.hasStrategy = e.target.value;
+        document.getElementById('existing-strategy-field').style.display =
+          state.hasStrategy === 'yes' ? 'block' : 'none';
+      });
+    });
+  } else if (state.step === 5) {
+    renderResult();
+  }
+}
+
+function goNext(bindings) {
+  let ok = true;
+  bindings.forEach((b) => {
+    const [elId, key] = b.split(':');
+    const val = document.getElementById(elId).value.trim();
+    if (key !== 'accessCode' && !val) ok = false;
+    state[key] = val;
+  });
+  if (!ok) { showError('Vui lòng điền thông tin trước khi tiếp tục.'); return; }
+  state.step += 1;
+  renderStep();
+}
+
+async function submitForm() {
+  const existingEl = document.getElementById('in-existing');
+  if (existingEl) state.existingStrategy = existingEl.value.trim();
+  if (!state.hasStrategy) { showError('Vui lòng chọn một lựa chọn.'); return; }
+  if (state.hasStrategy === 'yes' && !state.existingStrategy) {
+    showError('Vui lòng nhập tên chiến lược đã chọn.'); return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Đang tạo...';
+
+  document.getElementById('app-root').innerHTML = '<div class="loading">Đang soạn gợi ý cho thầy/cô...</div>';
+
+  try {
+    const res = await fetch(`${FUNC_BASE}/coach`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        accessCode: state.accessCode,
+        subject: state.subject,
+        grade: state.grade,
+        topic: state.topic,
+        skill: state.skill,
+        hasStrategy: state.hasStrategy,
+        existingStrategy: state.existingStrategy,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Có lỗi xảy ra');
+    state.result = data;
+    state.step = 5;
+    renderStep();
+  } catch (err) {
+    showError('Lỗi: ' + err.message);
+    state.step = 4;
+    renderStep();
+  }
+}
+
+function renderResult() {
+  const r = state.result;
+  const root = document.getElementById('app-root');
+
+  const strategyBlocks = (r.strategy_options || []).map((s) => `
+    <div class="strategy-block">
+      <h3>${escapeHtml(s.name)}</h3>
+      <p>${escapeHtml(s.description)}</p>
+      <p><span class="label-inline">Cách triển khai:</span> ${escapeHtml(s.how_to_use)}</p>
+      <p><span class="label-inline">Gợi ý phiếu/mẫu đi kèm:</span> ${escapeHtml(s.template_idea)}</p>
+    </div>
+  `).join('');
+
+  const activityBlocks = (r.activities || []).map((a) => `
+    <div class="activity-card">
+      <h4>${escapeHtml(a.title)}</h4>
+      <p>${escapeHtml(a.description)}</p>
+    </div>
+  `).join('');
+
+  const considerationItems = (r.considerations || []).map((c) => `<li>${escapeHtml(c)}</li>`).join('');
+
+  root.innerHTML = `
+    <div class="catalog-card">
+      <div class="catalog-stamp">
+        <span>Môn: ${escapeHtml(state.subject)}</span>
+        <span>Lớp: ${escapeHtml(state.grade)}</span>
+        <span>Kỹ năng: ${escapeHtml(state.skill)}</span>
+      </div>
+      <div class="catalog-body">
+        <h2>${escapeHtml(r.strategy_title || 'Chiến lược đề xuất')}</h2>
+
+        <div class="perforation"></div>
+        <span class="section-label">Chiến lược</span>
+        ${strategyBlocks}
+
+        <div class="perforation"></div>
+        <span class="section-label">Hoạt động gợi ý</span>
+        <div class="activities-grid">${activityBlocks}</div>
+
+        <div class="perforation"></div>
+        <span class="section-label">Lưu ý</span>
+        <ul class="considerations">${considerationItems}</ul>
+
+        <div class="perforation"></div>
+        <span class="section-label">Tài nguyên hình ảnh &amp; video</span>
+        <div class="media-actions">
+          ${r.image_suggestion && r.image_suggestion.should_generate
+            ? `<button class="secondary" id="img-btn" onclick="generateImage()">🖼️ Tạo hình ảnh minh họa</button>` : ''}
+          ${r.video_suggestion && r.video_suggestion.should_suggest
+            ? `<button class="secondary" onclick="toggleVideoBox()">🎬 Xem hướng dẫn tạo video</button>` : ''}
+        </div>
+        <div id="image-result-area"></div>
+        <div id="video-box-area" style="display:none;"></div>
+      </div>
+    </div>
+    <div class="restart-row"><button onclick="restart()">↺ Bắt đầu lại từ đầu</button></div>
+  `;
+}
+
+function toggleVideoBox() {
+  const area = document.getElementById('video-box-area');
+  const r = state.result;
+  if (area.style.display === 'none') {
+    area.style.display = 'block';
+    area.innerHTML = `
+      <div class="video-box">
+        <span class="label-inline">Prompt để dán vào Gemini app hoặc Google Flow:</span>
+        <pre>${escapeHtml(r.video_suggestion.prompt_vi)}</pre>
+        <span class="label-inline">Các bước:</span>
+        <ol>${(r.video_suggestion.instructions_vi || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+      </div>`;
+  } else {
+    area.style.display = 'none';
+  }
+}
+
+async function generateImage() {
+  const btn = document.getElementById('img-btn');
+  btn.disabled = true;
+  btn.textContent = 'Đang tạo hình ảnh...';
+  const area = document.getElementById('image-result-area');
+  try {
+    const res = await fetch(`${FUNC_BASE}/generate-image`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        accessCode: state.accessCode,
+        prompt: state.result.image_suggestion.prompt_vi,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Không tạo được hình ảnh');
+    area.innerHTML = `<div class="image-result"><img src="data:${data.mimeType};base64,${data.base64}" alt="Hình minh họa" /></div>`;
+  } catch (err) {
+    area.innerHTML = `<p style="color:#8a2e26;">Lỗi: ${escapeHtml(err.message)}</p>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🖼️ Tạo hình ảnh minh họa';
+  }
+}
+
+function restart() {
+  state.step = 0;
+  state.subject = state.grade = state.topic = state.skill = state.hasStrategy = state.existingStrategy = '';
+  state.result = null;
+  renderStep();
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+renderStep();
+</script>
+</body>
+</html>
