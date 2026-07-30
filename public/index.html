@@ -413,9 +413,9 @@ async function submitForm() {
     state.step = 5;
     renderStep();
   } catch (err) {
-    showError('Lỗi: ' + err.message);
     state.step = 4;
     renderStep();
+    showError('Lỗi: ' + err.message);
   }
 }
 
